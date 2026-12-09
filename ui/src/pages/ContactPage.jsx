@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-
+import { useState } from 'react';
 
 const ContactPage = () => {
     const [email, setEmail] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [message, setMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
+    const [isError, setIsError] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -16,88 +16,89 @@ const ContactPage = () => {
         };
 
         try {
-            const response = await fetch('api/messages', {
+            const response = await fetch('/api/messages', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(contactData),
             });
 
-            if (response.ok) {
-                setSuccessMessage('Thank you! Your message has been sent.');
-                setEmail('');
-                setPhoneNumber('');
-                setMessage('');
-            } else {
+            if (!response.ok) {
                 throw new Error('Failed to send message');
             }
+
+            setSuccessMessage('Thank you. Your message has been sent.');
+            setIsError(false);
+            setEmail('');
+            setPhoneNumber('');
+            setMessage('');
         } catch (error) {
             console.error('Error submitting the form:', error);
-            setSuccessMessage('An error occurred. Please try again.');
+            setSuccessMessage('We could not send your message. Please try again.');
+            setIsError(true);
         }
     };
 
     return (
-        <>
-            <div className="min-h-screen bg-cover bg-center flex items-center justify-center"
-                style={{ backgroundImage: "url('https://img.freepik.com/free-photo/top-view-blue-monday-concept-composition-with-telephone_23-2149139103.jpg?size=626&ext=jpg&ga=GA1.1.414470015.1718158445&semt=ais_hybrid')" }}>
-                <div className="container mx-auto my-10 p-6 bg-white rounded shadow-md backdrop-blur-sm bg-opacity-70">
-                    <h1 className="text-3xl font-bold mb-5 text-teal-600">Contact Us</h1>
-                    {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
+        <main className="content-page">
+            <div className="site-container">
+                <header className="content-page__header">
+                    <span className="eyebrow">We’re here to help</span>
+                    <h1 className="section-title">Let’s talk about your care.</h1>
+                    <p className="section-copy">Send our team a message and we’ll be glad to help with your general questions.</p>
+                </header>
+                <section className="form-card">
+                    {successMessage && (
+                        <p className={`form-message${isError ? ' form-message--error' : ''}`} role="status">
+                            {successMessage}
+                        </p>
+                    )}
                     <form onSubmit={handleSubmit}>
-                        <div className="mb-4">
-                            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
-                                Email:
-                            </label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                                className="w-full p-3 border rounded focus:outline-none focus:ring-1 focus:ring-teal-500"
-                            />
+                        <div className="form-card__grid">
+                            <div className="form-card__field">
+                                <label className="field-label" htmlFor="contact-email">Email address</label>
+                                <input
+                                    type="email"
+                                    id="contact-email"
+                                    name="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                    className="field-control"
+                                    placeholder="you@example.com"
+                                />
+                            </div>
+                            <div className="form-card__field">
+                                <label className="field-label" htmlFor="phoneNumber">Phone number</label>
+                                <input
+                                    type="tel"
+                                    id="phoneNumber"
+                                    name="phoneNumber"
+                                    value={phoneNumber}
+                                    onChange={(e) => setPhoneNumber(e.target.value)}
+                                    required
+                                    className="field-control"
+                                    placeholder="Your contact number"
+                                />
+                            </div>
+                            <div className="form-card__field form-card__field--full">
+                                <label className="field-label" htmlFor="message">How can we help?</label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    value={message}
+                                    onChange={(e) => setMessage(e.target.value)}
+                                    required
+                                    className="field-control"
+                                    rows="5"
+                                    placeholder="Write your message here"
+                                />
+                            </div>
                         </div>
-                        <div className="mb-4">
-                            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="phoneNumber">
-                                Phone Number:
-                            </label>
-                            <input
-                                type="text"
-                                id="phoneNumber"
-                                name="phoneNumber"
-                                value={phoneNumber}
-                                onChange={(e) => setPhoneNumber(e.target.value)}
-                                required
-                                className="w-full p-3 border rounded focus:outline-none focus:ring-1 focus:ring-teal-500"
-                            />
-                        </div>
-                        <div className="mb-4">
-                            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="message">
-                                Message:
-                            </label>
-                            <textarea
-                                id="message"
-                                name="message"
-                                value={message}
-                                onChange={(e) => setMessage(e.target.value)}
-                                required
-                                className="w-full p-3 border rounded focus:outline-none focus:ring-1 focus:ring-teal-500"
-                                rows="5"
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            className="bg-teal-500 text-white font-bold py-2 px-4 rounded-full"
-                        >
-                            Send Message
-                        </button>
+                        <button type="submit" className="button-primary">Send message <span aria-hidden="true">→</span></button>
                     </form>
-                </div>
+                </section>
             </div>
-        </>
+        </main>
     );
 };
 

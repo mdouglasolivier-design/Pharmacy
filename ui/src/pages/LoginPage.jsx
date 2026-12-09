@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -20,111 +20,107 @@ const LoginPage = () => {
         try {
             const res = await fetch("/api/login", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(loginDetails),
             });
 
-            if (res.ok) {
-                const data = await res.json();
-                toast.success(`Logged in as: ${data.userType}`);
-                
-                // Navigate based on userType
-                if (data.userType === "admin") {
-                    navigate("/admin");
-                } else {
-                    navigate("/profile");
-                }
-            } else {
+            if (!res.ok) {
                 toast.error("Please check your credentials");
+                return;
             }
-        } catch (error) {
+
+            const data = await res.json();
+            toast.success(`Logged in as: ${data.userType}`);
+            navigate(data.userType === "admin" ? "/admin" : "/profile");
+        } catch {
             toast.error("Login failed. Please try again.");
         }
     };
 
     return (
-        <div className="flex items-center justify-center h-screen bg-teal-50">
-            <div className="bg-white shadow-lg rounded-lg flex max-w-4xl w-full">
-                <div className="w-1/2 bg-teal-100 p-8 flex flex-col justify-center items-center rounded-l-lg">
-                    <h2 className="text-2xl font-bold text-gray-700 mb-4">New Here?</h2>
-                    <p className="text-gray-600 mb-8 text-center">
-                        Sign up and discover great opportunities
-                    </p>
-                    <Link to="/sign-up">
-                        <button className="bg-teal-500 text-white px-6 py-2 rounded hover:bg-teal-600">
-                            Sign Up
-                        </button>
-                    </Link>
+        <main className="auth-shell">
+            <aside className="auth-aside">
+                <Link to="/" className="brand brand--light" aria-label="Carewell Pharmacy home">
+                    <span className="brand__mark" aria-hidden="true">✚</span>
+                    <span className="brand__name">carewell<span>pharmacy</span></span>
+                </Link>
+                <div className="auth-aside__message">
+                    <span className="eyebrow">Good to have you back</span>
+                    <h1>Your wellbeing, in good hands.</h1>
+                    <p>Sign in to continue to your Carewell account and keep your everyday care close.</p>
                 </div>
+                <div className="auth-aside__footer">Carewell Pharmacy · Everyday care, with a little more heart.</div>
+            </aside>
 
-                <div className="w-1/2 bg-white p-8 flex flex-col justify-center rounded-r-lg">
-                    <h2 className="text-3xl font-bold text-teal-600 mb-8 text-center">Login</h2>
-                    <form onSubmit={loginSubmit}>
-                        <div className="mb-4">
+            <section className="auth-main">
+                <div className="auth-card">
+                    <Link to="/" className="auth-card__toplink">← Back to Carewell</Link>
+                    <h2>Welcome back</h2>
+                    <p className="auth-card__intro">Enter your details below to access your account.</p>
+                    <form className="auth-form" onSubmit={loginSubmit}>
+                        <label className="auth-form__field">
+                            <span className="field-label">Username</span>
                             <input
                                 type="text"
                                 id="username"
                                 name="username"
-                                placeholder="Username"
-                                className="w-full px-4 py-2 border rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                autoComplete="username"
+                                className="field-control"
+                                placeholder="Your username"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
+                                required
                             />
-                        </div>
-                        <div className="mb-4">
+                        </label>
+                        <label className="auth-form__field">
+                            <span className="field-label">Password</span>
                             <input
                                 type="password"
                                 id="password"
                                 name="password"
-                                placeholder="Password"
-                                className="w-full px-4 py-2 border rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                autoComplete="current-password"
+                                className="field-control"
+                                placeholder="Enter your password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
+                                required
                             />
-                        </div>
-
+                        </label>
+                        <label className="auth-form__field">
+                            <span className="field-label">Account type</span>
+                            <select
+                                id="userType"
+                                name="userType"
+                                className="field-control"
+                                value={userType}
+                                onChange={(e) => setUserType(e.target.value)}
+                            >
+                                <option value="user">Customer</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </label>
                         {userType === "admin" && (
-                            <div className="mb-4">
+                            <label className="auth-form__field">
+                                <span className="field-label">Admin passphrase</span>
                                 <input
                                     type="password"
                                     id="adminPassphrase"
                                     name="adminPassphrase"
-                                    placeholder="Admin Passphrase"
-                                    className="w-full px-4 py-2 border rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                    autoComplete="current-password"
+                                    className="field-control"
+                                    placeholder="Enter your admin passphrase"
                                     value={adminPassphrase}
                                     onChange={(e) => setAdminPassphrase(e.target.value)}
+                                    required
                                 />
-                            </div>
+                            </label>
                         )}
-
-                        <div className="mb-4">
-                            <select
-                                id="userType"
-                                name="userType"
-                                className="border rounded w-full py-2 px-3"
-                                required
-                                value={userType}
-                                onChange={(e) => setUserType(e.target.value)}
-                            >
-                                <option value="user">User</option>
-                                <option value="admin">Admin</option>
-                            </select>
-                        </div>
-
-                        <div className="flex items-center justify-between mb-6">
-                            <button
-                                type="submit"
-                                className="bg-teal-500 text-white px-6 py-2 rounded hover:bg-teal-600 w-full"
-                            >
-                                Login
-                            </button>
-                        </div>
+                        <button type="submit" className="button-primary auth-form__submit">Sign in <span aria-hidden="true">→</span></button>
                     </form>
+                    <p className="auth-card__switch">New to Carewell? <Link to="/sign-up">Create an account</Link></p>
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     );
 };
 

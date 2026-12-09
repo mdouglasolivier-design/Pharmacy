@@ -12,6 +12,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
+      "/uploads": {
+        target: "http://api:5000",
+        changeOrigin: true,
+      },
     },
   },
 });

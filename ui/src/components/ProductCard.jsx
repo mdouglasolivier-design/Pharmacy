@@ -1,27 +1,47 @@
-import React from "react";
+import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, isAdminCatalog = false }) => {
+    const productPath = isAdminCatalog
+        ? `/admin/medications/${product.productId}`
+        : `/products/${product.productId}`;
+
     return (
-    <>
-    <div className=" ">
-        <div className="bg-teal-50 rounded-md shadow-xl flex flex-col items-center justify-center mx-5 my-5 py-5 outline-none  hover:outline-teal-500 outline-2">
-            <h2 className="text-3xl mb-4 font-bold text-teal-600">
-                {product.productName}
-            </h2>
-            <p className="text-black my-2 mx-5">{product.productDescription}</p>
-            <div className="flex gap-4">
-                <Link
-                    to={`/products/${product.productId}`}
-                    className="bg-teal-500 text-white py-2 px-4 rounded mt-6"
-                >
-                    View Details
-                </Link>
+        <article className="product-card">
+            <div className="product-card__art">
+                {product.imageUrl ? (
+                    <img src={product.imageUrl} alt={product.productName} loading="lazy" />
+                ) : (
+                    <>
+                        <span aria-hidden="true">✚</span>
+                        <small aria-hidden="true">CAREWELL</small>
+                    </>
+                )}
             </div>
-        </div>
-        </div>
-        </>
+            <div className="product-card__body">
+                <span className="product-card__tag">Wellness essential</span>
+                <h2>{product.productName}</h2>
+                <p>{product.productDescription}</p>
+                <div className="product-card__footer">
+                    <Link to={productPath} className="product-card__link">
+                        View details <span aria-hidden="true">→</span>
+                    </Link>
+                    {product.productPrice != null && <span className="product-card__price">₹{product.productPrice}</span>}
+                </div>
+            </div>
+        </article>
     );
+};
+
+ProductCard.propTypes = {
+    product: PropTypes.shape({
+        productId: PropTypes.number.isRequired,
+        productName: PropTypes.string.isRequired,
+        productDescription: PropTypes.string.isRequired,
+        productPrice: PropTypes.number.isRequired,
+        imageUrl: PropTypes.string,
+    }).isRequired,
+    isAdminCatalog: PropTypes.bool,
 };
 
 export default ProductCard;

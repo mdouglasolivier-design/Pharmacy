@@ -7,6 +7,7 @@ const productSchema = new mongoose.Schema({
     productQuantity: { type: Number, required: true },
     productDescription: { type: String, required: true },
     productPrice: { type: Number, required: true },
+    imageUrl: { type: String, required: true },
 });
 
 const Product = mongoose.model('Product', productSchema);

@@ -49,7 +49,7 @@ router.get('/admin/checkouts', async (req, res) => {
         const checkouts = await Checkout.find();
         const checkoutsWithImageUrl = checkouts.map(checkout => ({
             ...checkout._doc,
-            imageUrl: `api/admin/checkouts/${checkout._id}/image`
+            imageUrl: `/api/admin/checkouts/${checkout._id}/image`
         }));
         res.json(checkoutsWithImageUrl);
     } catch (error) {

@@ -23,6 +23,9 @@ app.use(
 
 app.use(express.json());
 app.use(cookieParser());
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+    maxAge: '1d',
+}));
 
 // Use routes
 app.use("/", auth);

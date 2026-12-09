@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const AdminPresPage = () => {
@@ -7,7 +7,7 @@ const AdminPresPage = () => {
     useEffect(() => {
         const fetchCheckouts = async () => {
             try {
-                const response = await fetch('api/admin/checkouts');
+                const response = await fetch('/api/admin/checkouts');
                 const data = await response.json();
                 setCheckouts(data);
             } catch (error) {
@@ -20,7 +20,7 @@ const AdminPresPage = () => {
 
     const handleConfirmOrder = async (id) => {
         try {
-            const response = await fetch(`api/admin/checkouts/${id}/confirm`, {
+            const response = await fetch(`/api/admin/checkouts/${id}/confirm`, {
                 method: 'PUT',
             });
 
@@ -38,7 +38,7 @@ const AdminPresPage = () => {
 
     const handleRejectOrder = async (id) => {
         try {
-            const response = await fetch(`api/admin/checkouts/${id}/reject`, {
+            const response = await fetch(`/api/admin/checkouts/${id}/reject`, {
                 method: 'PUT',
             });
 
@@ -55,54 +55,46 @@ const AdminPresPage = () => {
     };
 
     return (
-        <>
-
-            <div className="container mx-auto mt-8">
-                <h2 className="text-4xl mb-4 font-bold text-teal-600 text-center">Uploaded Orders</h2>
-                <ul>
-                    {checkouts.map((checkout) => (
-                        <li key={checkout._id} className="mb-4">
-                            <div className="bg-white p-4 rounded shadow">
-                                <img
-                                    src={checkout.imageUrl}
-                                    alt={checkout.prescription.originalname}
-                                    className="mb-2 w-full h-auto max-w-sm"
-                                />
-                                <p><strong>Name:</strong> {checkout.name}</p>
-                                <p><strong>Address:</strong> {checkout.address}</p>
-                                <p><strong>Contact Number:</strong> {checkout.contactNumber}</p>
-                                <p><strong>Prescription:</strong> {checkout.prescription.originalname}</p>
-                                {checkout.status === 'Confirmed' ? (
-                                    <p className="text-green-500"><strong>Status:</strong> Confirmed</p>
-                                ) : checkout.status === 'Cancelled' ? (
-                                    <p className="text-red-500"><strong>Status:</strong> Cancelled</p>
-                                ) : (
-                                    <>
-                                        <button
-                                            onClick={() => handleConfirmOrder(checkout._id)}
-                                            className="bg-teal-500 text-white px-4 py-2 rounded mt-2 mr-4"
-                                        >
-                                            Confirm Order
-                                        </button>
-                                        <button
-                                            onClick={() => handleRejectOrder(checkout._id)}
-                                            className="bg-red-500 text-white px-4 py-2 rounded mt-2"
-                                        >
-                                            Reject Order
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-
+        <main className="content-page">
+            <div className="site-container">
+                <header className="content-page__header">
+                    <span className="eyebrow">Carewell workspace</span>
+                    <h1 className="section-title">Order review</h1>
+                    <p className="section-copy">Review submitted customer details and prescription files.</p>
+                </header>
+                {checkouts.length ? (
+                    <ul className="order-review-list">
+                        {checkouts.map((checkout) => (
+                            <li key={checkout._id} className="order-review-card surface-card">
+                                <div className="order-review-card__file">
+                                    <img src={checkout.imageUrl} alt={checkout.prescription.originalname} />
+                                </div>
+                                <div className="order-review-card__details">
+                                    <span className="eyebrow">Order details</span>
+                                    <h2>{checkout.name}</h2>
+                                    <p><strong>Delivery address</strong>{checkout.address}</p>
+                                    <p><strong>Contact number</strong>{checkout.contactNumber}</p>
+                                    <p><strong>Prescription</strong>{checkout.prescription.originalname}</p>
+                                    {checkout.status === 'Confirmed' ? (
+                                        <span className="order-status order-status--confirmed">Confirmed</span>
+                                    ) : checkout.status === 'Cancelled' ? (
+                                        <span className="order-status order-status--cancelled">Cancelled</span>
+                                    ) : (
+                                        <div className="order-review-card__actions">
+                                            <button onClick={() => handleConfirmOrder(checkout._id)} className="button-primary">Confirm order</button>
+                                            <button onClick={() => handleRejectOrder(checkout._id)} className="button-secondary order-review-card__reject">Reject</button>
+                                        </div>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <div className="catalog-state">There are no orders to review.</div>
+                )}
+                <Link to="/admin" className="admin-back-link">← Back to dashboard</Link>
             </div>
-            <div className='ml-[650px] mt-8 mb-8'>
-
-            <Link to="/admin" className='bg-teal-500 text-white px-4 py-2 rounded hover:bg-teal-600 rounded-full '>Go Back</Link>
-            </div>
-        </>
+        </main>
     );
 };
 

@@ -8,7 +8,9 @@ import HomePage from "./pages/HomePage";
 import ProductsPage from "./pages/ProductsPage";
 import AddProductPage from "./pages/AddProductPage";
 import MainLayout from "./layouts/MainLayout";
-import ProductPage, { productLoader } from "./pages/ProductPage";
+import AdminLayout from "./layouts/AdminLayout";
+import ProductPage from "./pages/ProductPage";
+import productLoader from "./pages/productLoader";
 import EditProductPage from "./pages/EditProductPage";
 import AuthLayout from "./layouts/AuthLayout";
 import LoginPage from "./pages/LoginPage";
@@ -35,7 +37,6 @@ function App() {
           <Route path="/add-product" element={<AddProductPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/order" element={<ConfirmPage />} />
-          <Route path="/admin" element={<AdminPage />} />
           <Route path="/message" element={<MessagePage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -56,6 +57,16 @@ function App() {
         <Route path="/" element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/sign-up" element={<SignupPage />}/>
+        </Route>
+
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminPage />} />
+          <Route path="medications" element={<ProductsPage />} />
+          <Route path="medications/new" element={<AddProductPage />} />
+          <Route path="medications/:id" element={<ProductPage />} loader={productLoader} />
+          <Route path="medications/:id/edit" element={<EditProductPage />} loader={productLoader} />
+          <Route path="prescriptions" element={<AdminPresPage />} />
+          <Route path="messages" element={<MessagePage />} />
         </Route>
 
         <Route path="/profile" element={<ProfilePage />} />

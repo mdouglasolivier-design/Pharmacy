@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -6,114 +6,116 @@ const SignupPage = () => {
     const [username, setUserName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [userType, setUserType] = useState("user"); 
+    const [userType, setUserType] = useState("user");
     const navigate = useNavigate();
 
     const signupSubmit = async (userDetails) => {
-        const res = await fetch("/api/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(userDetails),
-        });
+        try {
+            const res = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(userDetails),
+            });
 
-        if (res.ok) {
-            toast.success("Signup success");
+            if (!res.ok) {
+                toast.error("Unable to create your account. Check your details and try again.");
+                return;
+            }
+
+            toast.success("Your account is ready. Please sign in.");
             navigate("/login");
-        } else {
-            toast.error("Please check the input data");
+        } catch {
+            toast.error("Signup failed. Please try again.");
         }
     };
 
     const submitForm = (e) => {
         e.preventDefault();
-        const userDetails = {
-            username,
-            password,
-            email,
-            userType,
-        };
-
-        signupSubmit(userDetails);
+        signupSubmit({ username, password, email, userType });
     };
 
     return (
-        <div className="flex items-center justify-center h-screen bg-teal-50">
-            <div className="bg-white shadow-lg rounded-lg flex max-w-4xl w-full">
-                <div className="w-1/2 bg-teal-100 p-8 flex flex-col justify-center items-center rounded-l-lg">
-                    <h2 className="text-2xl font-bold text-gray-700 mb-4">Welcome Back!</h2>
-                    <p className="text-gray-600 mb-8 text-center">
-                        To keep connected with us, please login with your personal info
-                    </p>
-                    <Link to="/login">
-                        <button className="bg-teal-500 text-white px-6 py-2 rounded hover:bg-teal-600">
-                            Sign In
-                        </button>
-                    </Link>
+        <main className="auth-shell">
+            <aside className="auth-aside">
+                <Link to="/" className="brand brand--light" aria-label="Carewell Pharmacy home">
+                    <span className="brand__mark" aria-hidden="true">✚</span>
+                    <span className="brand__name">carewell<span>pharmacy</span></span>
+                </Link>
+                <div className="auth-aside__message">
+                    <span className="eyebrow">Your care, made easier</span>
+                    <h1>A healthier routine starts here.</h1>
+                    <p>Create your account to browse our collection and make your Carewell experience personal.</p>
                 </div>
+                <div className="auth-aside__footer">Carewell Pharmacy · Everyday care, with a little more heart.</div>
+            </aside>
 
-                <div className="w-1/2 bg-white p-8 flex flex-col justify-center rounded-r-lg">
-                    <h2 className="text-3xl font-bold text-teal-600 mb-8 text-center">Create Account</h2>
-                    <form onSubmit={submitForm}>
-                        <div className="mb-4">
+            <section className="auth-main">
+                <div className="auth-card">
+                    <Link to="/" className="auth-card__toplink">← Back to Carewell</Link>
+                    <h2>Create your account</h2>
+                    <p className="auth-card__intro">A few details are all you need to get started.</p>
+                    <form className="auth-form" onSubmit={submitForm}>
+                        <label className="auth-form__field">
+                            <span className="field-label">Name</span>
                             <input
                                 type="text"
                                 id="name"
                                 name="name"
-                                placeholder="Name"
+                                autoComplete="name"
+                                className="field-control"
+                                placeholder="Your name"
                                 value={username}
                                 onChange={(e) => setUserName(e.target.value)}
-                                className="w-full px-4 py-2 border rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                required
                             />
-                        </div>
-                        <div className="mb-4">
+                        </label>
+                        <label className="auth-form__field">
+                            <span className="field-label">Email address</span>
                             <input
                                 type="email"
                                 id="email"
                                 name="email"
-                                placeholder="Email"
+                                autoComplete="email"
+                                className="field-control"
+                                placeholder="you@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-4 py-2 border rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                required
                             />
-                        </div>
-                        <div className="mb-4">
+                        </label>
+                        <label className="auth-form__field">
+                            <span className="field-label">Password</span>
                             <input
                                 type="password"
                                 id="password"
                                 name="password"
-                                placeholder="Password"
+                                autoComplete="new-password"
+                                className="field-control"
+                                placeholder="Create a password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full px-4 py-2 border rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                required
                             />
-                        </div>
-                        <div className="mb-4">
+                        </label>
+                        <label className="auth-form__field">
+                            <span className="field-label">Account type</span>
                             <select
                                 id="userType"
                                 name="userType"
-                                className="border rounded w-full py-2 px-3"
-                                required
+                                className="field-control"
                                 value={userType}
                                 onChange={(e) => setUserType(e.target.value)}
                             >
-                                <option value="user">User</option>
-                                <option value="admin">Admin</option>
+                                <option value="user">Customer</option>
+                                <option value="admin">Administrator</option>
                             </select>
-                        </div>
-                        <div className="flex items-center justify-between mb-6">
-                            <button
-                                type="submit"
-                                className="bg-teal-500 text-white px-6 py-2 rounded hover:bg-teal-600 w-full"
-                            >
-                                Sign Up
-                            </button>
-                        </div>
+                        </label>
+                        <button type="submit" className="button-primary auth-form__submit">Create account <span aria-hidden="true">→</span></button>
                     </form>
+                    <p className="auth-card__switch">Already have an account? <Link to="/login">Sign in</Link></p>
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     );
 };
 

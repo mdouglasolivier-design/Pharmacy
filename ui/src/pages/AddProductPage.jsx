@@ -1,155 +1,131 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 const AddProductPage = () => {
-  const [productName, setProductName] = useState('')
-  const [productId, setProductId] = useState('')
-  const [productDescription, setProductDescription] = useState('')
-  const [productPrice, setProductPrice] = useState('')
-  const [productQuantity, setProductQuantity] = useState('')
+  const [productName, setProductName] = useState('');
+  const [productId, setProductId] = useState('');
+  const [productDescription, setProductDescription] = useState('');
+  const [productPrice, setProductPrice] = useState('');
+  const [productQuantity, setProductQuantity] = useState('');
+  const [productImage, setProductImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const navigate = useNavigate()
-
-  const submitForm = (e) => {
-    e.preventDefault()
-
-    const newProduct = {
-      productName,
-      productId,
-      productDescription,
-      productPrice,
-      productQuantity
+  useEffect(() => {
+    if (!productImage) {
+      setImagePreview('');
+      return undefined;
     }
 
-    const res = addProduct(newProduct)
-    toast.success('Product added successfully')
-    navigate('/products')
-    console.log(res)
-  }
+    const previewUrl = URL.createObjectURL(productImage);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [productImage]);
 
-  const addProduct = async (newProduct) => {
-    const res = await fetch('api/products', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(newProduct)
-    })
-    return res;
-  }
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+    setImageError('');
+    if (!file) {
+      setProductImage(null);
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setProductImage(null);
+      setImageError('Image size must be 5 MB or less.');
+      event.target.value = '';
+      return;
+    }
+    setProductImage(file);
+  };
+
+  const submitForm = async (event) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+
+    const formData = new FormData();
+    formData.append('productName', productName);
+    formData.append('productId', productId);
+    formData.append('productDescription', productDescription);
+    formData.append('productPrice', productPrice);
+    formData.append('productQuantity', productQuantity);
+    formData.append('productImage', productImage);
+
+    try {
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || 'Product could not be added');
+      }
+
+      toast.success('Medicine added to the catalogue');
+      navigate(location.pathname.startsWith('/admin') ? '/admin/medications' : '/products');
+    } catch (error) {
+      toast.error(error.message || 'Product could not be added. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
-    <>
-      <section className="bg-teal-50 mb-20">
-        <div className="container m-auto max-w-2xl py-2">
-          <div className="bg-white px-6 py-8 mb-4 shadow-md rounded-md border m-4 md:m-0">
-            <form onSubmit={submitForm}>
-              <h2 className="text-3xl text-teal-800 text-center font-semibold mb-6">
-                Add Product
-              </h2>
-
-        
-
-              <div className="mb-4">
-                <label className="block text-gray-700 font-bold mb-2">
-                  Product Id
-                </label>
-                <input
-                  type="text"
-                  id="productId"
-                  name="productId"
-                  className="border rounded w-full py-2 px-3 mb-2"
-                  required
-                  value={productId}
-                  onChange={(e) => setProductId(e.target.value)}
-                />
+    <main className="content-page">
+      <div className="site-container">
+        <header className="content-page__header">
+          <span className="eyebrow">Carewell workspace</span>
+          <h1 className="section-title">Add a medicine</h1>
+          <p className="section-copy">Add the medicine details and a clear product image to your catalogue.</p>
+        </header>
+        <div className="form-card">
+          <form onSubmit={submitForm}>
+            <div className="form-card__field">
+              <label className="field-label" htmlFor="productId">Product ID</label>
+              <input type="number" id="productId" name="productId" className="field-control" required value={productId} onChange={(event) => setProductId(event.target.value)} />
+            </div>
+            <div className="form-card__field">
+              <label className="field-label" htmlFor="productName">Medicine name</label>
+              <input type="text" id="productName" name="productName" className="field-control" required value={productName} onChange={(event) => setProductName(event.target.value)} />
+            </div>
+            <div className="form-card__grid">
+              <div className="form-card__field">
+                <label className="field-label" htmlFor="productQuantity">Quantity in stock</label>
+                <input type="number" id="productQuantity" name="productQuantity" className="field-control" min="0" required value={productQuantity} onChange={(event) => setProductQuantity(event.target.value)} />
               </div>
-
-              <div className="mb-4">
-                <label className="block text-gray-700 font-bold mb-2">
-                  Product Name
-                </label>
-                <input
-                  type="text"
-                  id="productName"
-                  name="productName"
-                  className="border rounded w-full py-2 px-3 mb-2"
-                  required
-                  value={productName}
-                  onChange={(e) => setProductName(e.target.value)}
-
-                />
+              <div className="form-card__field">
+                <label className="field-label" htmlFor="productPrice">Price</label>
+                <input type="number" id="productPrice" name="productPrice" className="field-control" min="0" step="0.01" required value={productPrice} onChange={(event) => setProductPrice(event.target.value)} />
               </div>
-
-              <div className="mb-4">
-                <label className="block text-gray-700 font-bold mb-2">
-                  Product Quantity
-                </label>
-                <input
-                  type="text"
-                  id="productQuantity"
-                  name="productQuantity"
-                  className="border rounded w-full py-2 px-3 mb-2"
-                  required
-                  value={productQuantity}
-                  onChange={(e) => setProductQuantity(e.target.value)}
-
-                />
-              </div>
-
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 font-bold mb-2"
-                >
-                  Product Description
-                </label>
-                <textarea
-                  id="productDescription"
-                  name="productDescription"
-                  className="border rounded w-full py-2 px-3"
-                  rows="4"
-                  placeholder="Small description on the product"
-                  value={productDescription}
-                  onChange={(e) => setProductDescription(e.target.value)}
-                ></textarea>
-
-              </div>
-
-
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 font-bold mb-2"
-                >
-                  Product Price
-                </label>
-                <input
-                  type="Number"
-                  id="productPrice"
-                  name="productPrice"
-                  className="border rounded w-full py-2 px-3"
-                  required
-                  value={productPrice}
-                  onChange={(e) => setProductPrice(e.target.value)}
-                />
-
-              </div>
-
-             
-
-              <div>
-                <button
-                  className="bg-teal-500 hover:bg-teal-600 my-10  text-white font-bold py-2 px-4 rounded-full w-full focus:outline-none focus:shadow-outline"
-                  type="submit"
-                >
-                  Add Product
-                </button>
-              </div>
-            </form>
-          </div>
+            </div>
+            <div className="form-card__field">
+              <label className="field-label" htmlFor="productDescription">Description</label>
+              <textarea id="productDescription" name="productDescription" className="field-control" rows="4" placeholder="Add a short, clear product description" value={productDescription} onChange={(event) => setProductDescription(event.target.value)} required />
+            </div>
+            <div className="form-card__field">
+              <label className="field-label" htmlFor="productImage">Medicine image</label>
+              <input className="image-upload__input" type="file" id="productImage" name="productImage" accept="image/*" onChange={handleImageChange} required />
+              <label className={`image-upload${imagePreview ? ' has-image' : ''}`} htmlFor="productImage">
+                {imagePreview ? (
+                  <img src={imagePreview} alt="Selected medicine" />
+                ) : (
+                  <span className="image-upload__prompt"><strong>Choose a product image</strong><small>Any image format · up to 5 MB</small></span>
+                )}
+                <span className="image-upload__button">{productImage ? 'Change image' : 'Browse files'}</span>
+              </label>
+              {imageError && <p className="form-message form-message--error" role="alert">{imageError}</p>}
+            </div>
+            <button className="button-primary" type="submit" disabled={isSubmitting || !productImage}>
+              {isSubmitting ? 'Adding medicine…' : 'Add medicine'}
+            </button>
+          </form>
         </div>
-      </section>
-    </>
+      </div>
+    </main>
   );
 };
 

@@ -128,6 +128,8 @@ docker-compose up --build
 
 Once the containers are up, visit `localhost:3001` to access the app.
 
+After signing in with an administrator account, open `localhost:3001/admin` to manage medicines, prescription submissions, and customer messages. Medicine images can be uploaded in any image format supported by the server's image processor (up to 5 MB); they are converted to WebP and stored in the `product_uploads` Docker volume so they persist across container rebuilds. Retain this volume when removing containers.
+
 ---
 
 ## 👨‍💻 Author
