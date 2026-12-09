@@ -1,5 +1,4 @@
 import { Link, useLoaderData, useLocation, useNavigate, useParams } from "react-router-dom";
-import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { toast } from 'react-toastify';
 
@@ -12,19 +11,8 @@ const ProductPage = () => {
     const [quantity, setQuantity] = useState('');
 
     useEffect(() => {
-        const getUserType = () => {
-            const authToken = document.cookie
-                .split('; ')
-                .find(row => row.startsWith('Authtoken'))
-                ?.split('=')[1];
-            if (authToken) {
-                const decoded = jwtDecode(authToken);
-                return decoded.userType;
-            }
-            return null;
-        };
-
-        setUserType(getUserType());
+        const storedUserType = localStorage.getItem('userType');
+        setUserType(storedUserType === 'admin' || storedUserType === 'user' ? storedUserType : null);
     }, []);
 
     const cartAdding = async () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 const LoginPage = () => {
@@ -8,6 +8,7 @@ const LoginPage = () => {
     const [adminPassphrase, setAdminPassphrase] = useState("");
     const [userType, setUserType] = useState("user");
     const navigate = useNavigate();
+    const location = useLocation();
 
     const loginSubmit = async (e) => {
         e.preventDefault();
@@ -30,8 +31,9 @@ const LoginPage = () => {
             }
 
             const data = await res.json();
+            localStorage.setItem('userType', data.userType);
             toast.success(`Logged in as: ${data.userType}`);
-            navigate(data.userType === "admin" ? "/admin" : "/profile");
+            navigate(location.state?.from || (data.userType === "admin" ? "/admin" : "/profile"), { replace: true });
         } catch {
             toast.error("Login failed. Please try again.");
         }

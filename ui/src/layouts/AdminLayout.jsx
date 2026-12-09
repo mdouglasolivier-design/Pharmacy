@@ -25,6 +25,7 @@ const AdminLayout = () => {
 
     const handleLogout = async () => {
         await fetch('/api/logout', { credentials: 'include' });
+        localStorage.removeItem('userType');
         navigate('/login');
     };
 

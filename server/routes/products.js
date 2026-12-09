@@ -6,6 +6,7 @@ const multer = require('multer');
 const sharp = require('sharp');
 const router = express.Router();
 const Product = require('../models/product');
+const Counter = require('../models/counter');
 const verifyToken = require('../middleware/authMiddleware');
 
 const productImageDir = path.join(__dirname, '../uploads/products');
@@ -67,20 +68,51 @@ function requireAdmin(req, res, next) {
     next();
 }
 
+async function nextProductId() {
+    const highestProduct = await Product.findOne()
+        .sort({ productId: -1 })
+        .select({ productId: 1 })
+        .lean();
+    const currentMaximum = highestProduct?.productId || 0;
+
+    try {
+        await Counter.updateOne(
+            { _id: 'products' },
+            { $setOnInsert: { sequence: currentMaximum } },
+            { upsert: true }
+        );
+    } catch (error) {
+        if (error.code !== 11000) throw error;
+    }
+
+    await Counter.updateOne(
+        { _id: 'products' },
+        { $max: { sequence: currentMaximum } }
+    );
+    const counter = await Counter.findOneAndUpdate(
+        { _id: 'products' },
+        { $inc: { sequence: 1 } },
+        { new: true }
+    );
+
+    if (!counter) throw new Error('Unable to allocate a product ID');
+    return counter.sequence;
+}
+
 router.post('/products', verifyToken, requireAdmin, parseProductImage, async (req, res) => {
     let imageUrl;
     try {
-        const { productId, productName, productDescription, productPrice, productQuantity } = req.body;
+        const { productName, productDescription, productPrice, productQuantity } = req.body;
         if (!req.file) {
             return res.status(400).json({ error: 'A medicine image is required' });
         }
-        if (!productId || !productName || !productDescription || productPrice === undefined || productQuantity === undefined) {
+        if (!productName || !productDescription || productPrice === undefined || productQuantity === undefined) {
             return res.status(400).json({ error: 'All product details are required' });
         }
 
         imageUrl = await saveProductImage(req.file);
         const product = new Product({
-            productId,
+            productId: await nextProductId(),
             productName,
             productDescription,
             productPrice,
@@ -131,8 +163,8 @@ router.put('/products/:id', verifyToken, requireAdmin, parseProductImage, async 
         const product = await Product.findOne({ productId: req.params.id });
         if (!product) return res.status(404).json({ error: 'Product not found' });
 
-        const { productId, productName, productDescription, productPrice, productQuantity } = req.body;
-        if (!productId || !productName || !productDescription || productPrice === undefined || productQuantity === undefined) {
+        const { productName, productDescription, productPrice, productQuantity } = req.body;
+        if (!productName || !productDescription || productPrice === undefined || productQuantity === undefined) {
             return res.status(400).json({ error: 'All product details are required' });
         }
         if (!product.imageUrl && !req.file) {
@@ -143,7 +175,6 @@ router.put('/products/:id', verifyToken, requireAdmin, parseProductImage, async 
             newImageUrl = await saveProductImage(req.file);
         }
 
-        product.productId = productId;
         product.productName = productName;
         product.productDescription = productDescription;
         product.productPrice = productPrice;

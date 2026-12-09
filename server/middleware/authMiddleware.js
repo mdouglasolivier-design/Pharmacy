@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 function verifyToken(req, res, next) {
-    const token = req.cookies.Authtoken;
+    const token = req.cookies?.Authtoken;
     if (!token) {
         return res.status(401).json({ error: 'Access denied' });
     }
@@ -12,8 +12,20 @@ function verifyToken(req, res, next) {
         req.userEmail = decoded.email; 
         next();
     } catch (error) {
-        console.log('Token verification error:', error);
-        res.status(401).json({ error: 'Invalid token' });
+        if (error.name === 'TokenExpiredError') {
+            res.clearCookie('Authtoken', { path: '/' });
+            return res.status(401).json({
+                error: 'Your session has expired. Please sign in again.',
+                code: 'TOKEN_EXPIRED',
+            });
+        }
+
+        console.error('Token verification error:', error.message);
+        res.clearCookie('Authtoken', { path: '/' });
+        res.status(401).json({
+            error: 'Your session is invalid. Please sign in again.',
+            code: 'INVALID_TOKEN',
+        });
     }
 }
 

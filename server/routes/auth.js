@@ -5,6 +5,8 @@ const User = require('../models/user');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
+
 // Sign Up Route
 router.post('/register', async (req, res) => {
     try {
@@ -54,10 +56,16 @@ router.post('/login', async (req, res) => {
         const token = jwt.sign(
             { userType: user.userType, email: user.email },
             process.env.JWT_SECRET,
-            { expiresIn: '1h' }
+            { expiresIn: '8h' }
         );
 
-        res.cookie('Authtoken', token);
+        res.cookie('Authtoken', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+            maxAge: SESSION_DURATION_MS,
+        });
         res.json({
             status: true,
             message: 'Login successful',
@@ -71,7 +79,7 @@ router.post('/login', async (req, res) => {
 });
 
 router.get('/logout', (req, res) => {
-    res.clearCookie('Authtoken');
+    res.clearCookie('Authtoken', { path: '/' });
     res.status(200).send('Logout successful');
 });
 

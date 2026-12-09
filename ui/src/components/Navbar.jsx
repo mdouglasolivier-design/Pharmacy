@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { jwtDecode } from "jwt-decode";
 
 const Navbar = () => {
     const [userType, setUserType] = useState(null);
@@ -8,22 +7,8 @@ const Navbar = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const getUserType = () => {
-            const authToken = document.cookie
-                .split('; ')
-                .find(row => row.startsWith('Authtoken'))
-                ?.split('=')[1];
-            if (authToken) {
-                try {
-                    return jwtDecode(authToken).userType;
-                } catch {
-                    return null;
-                }
-            }
-            return null;
-        };
-
-        setUserType(getUserType());
+        const storedUserType = localStorage.getItem('userType');
+        setUserType(storedUserType === 'admin' || storedUserType === 'user' ? storedUserType : null);
     }, []);
 
     const handleLogout = async () => {
@@ -31,6 +16,7 @@ const Navbar = () => {
             method: 'GET',
             credentials: 'include',
         });
+        localStorage.removeItem('userType');
         setUserType(null);
         setMenuOpen(false);
         navigate('/');

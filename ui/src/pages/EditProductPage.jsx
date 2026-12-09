@@ -5,7 +5,6 @@ import { toast } from "react-toastify";
 const EditProductPage = () => {
   const product = useLoaderData();
   const [productName, setProductName] = useState(product.productName);
-  const [productId, setProductId] = useState(product.productId);
   const [productDescription, setProductDescription] = useState(product.productDescription);
   const [productPrice, setProductPrice] = useState(product.productPrice);
   const [productQuantity, setProductQuantity] = useState(product.productQuantity);
@@ -48,7 +47,6 @@ const EditProductPage = () => {
     setIsSubmitting(true);
 
     const formData = new FormData();
-    formData.append('productId', productId);
     formData.append('productName', productName);
     formData.append('productDescription', productDescription);
     formData.append('productPrice', productPrice);
@@ -63,6 +61,12 @@ const EditProductPage = () => {
       });
       if (!response.ok) {
         const result = await response.json();
+        if (response.status === 401) {
+          localStorage.removeItem('userType');
+          toast.error(result.error);
+          navigate('/login', { replace: true, state: { from: location.pathname } });
+          return;
+        }
         throw new Error(result.error || 'Product could not be updated');
       }
 
@@ -86,8 +90,8 @@ const EditProductPage = () => {
         <div className="form-card">
           <form onSubmit={submitForm}>
             <div className="form-card__field">
-              <label className="field-label" htmlFor="productId">Product ID</label>
-              <input type="number" id="productId" name="productId" className="field-control" required value={productId} onChange={(event) => setProductId(event.target.value)} />
+              <label className="field-label" htmlFor="productId">System-assigned product ID</label>
+              <input type="number" id="productId" className="field-control" readOnly value={product.productId} />
             </div>
             <div className="form-card__field">
               <label className="field-label" htmlFor="productName">Medicine name</label>

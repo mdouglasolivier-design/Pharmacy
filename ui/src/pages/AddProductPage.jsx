@@ -4,7 +4,6 @@ import { toast } from "react-toastify";
 
 const AddProductPage = () => {
   const [productName, setProductName] = useState('');
-  const [productId, setProductId] = useState('');
   const [productDescription, setProductDescription] = useState('');
   const [productPrice, setProductPrice] = useState('');
   const [productQuantity, setProductQuantity] = useState('');
@@ -48,7 +47,6 @@ const AddProductPage = () => {
 
     const formData = new FormData();
     formData.append('productName', productName);
-    formData.append('productId', productId);
     formData.append('productDescription', productDescription);
     formData.append('productPrice', productPrice);
     formData.append('productQuantity', productQuantity);
@@ -62,6 +60,12 @@ const AddProductPage = () => {
       });
       if (!response.ok) {
         const result = await response.json();
+        if (response.status === 401) {
+          localStorage.removeItem('userType');
+          toast.error(result.error);
+          navigate('/login', { replace: true, state: { from: location.pathname } });
+          return;
+        }
         throw new Error(result.error || 'Product could not be added');
       }
 
@@ -85,10 +89,6 @@ const AddProductPage = () => {
         <div className="form-card">
           <form onSubmit={submitForm}>
             <div className="form-card__field">
-              <label className="field-label" htmlFor="productId">Product ID</label>
-              <input type="number" id="productId" name="productId" className="field-control" required value={productId} onChange={(event) => setProductId(event.target.value)} />
-            </div>
-            <div className="form-card__field">
               <label className="field-label" htmlFor="productName">Medicine name</label>
               <input type="text" id="productName" name="productName" className="field-control" required value={productName} onChange={(event) => setProductName(event.target.value)} />
             </div>
@@ -102,6 +102,7 @@ const AddProductPage = () => {
                 <input type="number" id="productPrice" name="productPrice" className="field-control" min="0" step="0.01" required value={productPrice} onChange={(event) => setProductPrice(event.target.value)} />
               </div>
             </div>
+            <p className="field-help">A unique product ID will be assigned automatically.</p>
             <div className="form-card__field">
               <label className="field-label" htmlFor="productDescription">Description</label>
               <textarea id="productDescription" name="productDescription" className="field-control" rows="4" placeholder="Add a short, clear product description" value={productDescription} onChange={(event) => setProductDescription(event.target.value)} required />
